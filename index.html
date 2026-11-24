@@ -105,7 +105,7 @@ main{max-width:none;height:100%;margin:0;padding:8px;display:flex;flex-direction
 .kr .n{font-family:var(--hf);font-size:clamp(14px,3vmin,22px);color:var(--ac2);min-width:26px;text-align:center}
 .kr .btn{min-height:0;height:100%;max-height:56px;padding:0 12px;font-size:clamp(14px,3vmin,22px)}
 .sec.kind .btn.go{background:#e0449a;color:#fff}.kr .mn{padding:0 8px;opacity:.7}
-.nav{display:flex;gap:8px;flex:none}.nav button{flex:1;font-size:clamp(12px,2.8vmin,18px)}
+.nav{display:flex;gap:8px;flex:none}.nav button{flex:1;font-size:clamp(10px,2.4vmin,16px)}.jr{margin-bottom:8px;padding:8px}.jr .t small{display:block;font-weight:600}
 .ov{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
 .ovh{display:flex;gap:10px;align-items:center}.ovb{flex:1;overflow:auto}
 .toast{z-index:30}
@@ -147,7 +147,7 @@ heath:{name:'Heath',cls:'heath',emoji:'⛏️',unit:'Emeralds',unitIc:'💎',pet
  rewards:[['🎬','Pick a family movie',10],['📱','Bag an iPad (30 min)',20],['⏰','Stay up 15 min late',30],['🍨','Dessert after dinner',40],['🎮','Nintendo (30 min)',50],['🍕','Choose dinner',60],['🗺️','Family outing or $5',70]]},
 fletcher:{name:'Fletcher',cls:'fletcher',emoji:'🏁',unit:'Nitro',unitIc:'💰',pet:['🛴','🚲','🛵','🏍️','🚙','🚛'],stk:['🏍️','🚛','🏁','🔥','⚡','🏆','🥇','💥','🚨','🏔️'],
  titles:['Rookie Rider','Dirt Biker','Mud Crusher','Stunt Champion','Monster Truck King'],ci:'🏁',cico:'📦',chest:'nitro crate',t:{start:'Hi Fletcher! Rev up and start your chores!',more:function(n){return n+' more to fuel the nitro crate!'},ready:'Nitro crate ready! Open it!',fin:'Race won! See you tomorrow!'},
- chores:[['📖','Nightly reader'],['🛏️','Make bed'],['🧸','Tidy up toys (around the house)'],['🧹','Tidy up bedroom'],['🍽️','Table & dishes'],['🦷','Brush teeth a.m.'],['🌙','Brush teeth p.m.'],['🚽','Poo on the toilet'],['😴','Bed at 7pm (read or sleep)'],['👕','Get dressed for the day',1]],
+ chores:[['📖','Nightly reader'],['🛏️','Make bed'],['🧸','Tidy up toys (around the house)'],['🧹','Tidy up bedroom'],['🍽️','Table & dishes'],['🦷','Brush teeth a.m.'],['🌙','Brush teeth p.m.'],['🚽','Poo on the toilet'],['😴','Bed at 7pm (read or sleep)'],['👕','Get dressed for the day',1],['🛁','Bath or shower']],
  goals:[['❤️','Be respectful'],['🛠️','Help others'],['💬','Use kind words'],['🤝','Share & take turns'],['🌟','Be patient & understanding']],
  rewards:[['🎬','Pick a family movie',10],['📱','Bag an iPad (30 min)',20],['⏰','Stay up 15 min late',30],['🍨','Dessert after dinner',40],['🎮','Nintendo (30 min)',50],['🍕','Choose dinner',60],['🗺️','Family outing or $5',70]]}
 };
@@ -167,7 +167,7 @@ function xp(k){return chk(k)*10+stars(k)*15+perfect(k)*20+(S[k].xb||0)}
 var ORD=['Brush teeth a.m.','Get dressed for the day','Make bed','Tidy up toys (around the house)','Tidy up bedroom','Nightly reader','Table & dishes','Poo on the toilet','Bath or shower','Brush teeth p.m.','Bed at 7pm (read or sleep)'];
 function dayIdx(k,d){var C=KIDS[k].chores,a=[];function o(i){var j=ORD.indexOf(C[i][1]);return j<0?99+i:j}C.forEach(function(c,i){if(!c[2]||d<5)a.push(i)});return a.sort(function(x,y){return o(x)-o(y)})}
 function perfect(k){var n=0;for(var d=0;d<7;d++){var all=true;dayIdx(k,d).forEach(function(i){if(!S[k].chores[d+'-'+i])all=false});if(all)n++}return n}
-function money(k){return Math.max(0,S[k].xpBank+chk(k)*S[k].coinVal-S[k].paid)}
+function money(k){var j=S[k].jars||{};return (j.spend||0)+(j.save||0)+(j.grow||0)+(j.give||0)+chk(k)*S[k].coinVal}
 function beep(f){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='square';g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
 function burst(e,ic){var r=e&&e.target&&e.target.getBoundingClientRect?e.target.getBoundingClientRect():{left:200,top:300,width:0,height:0};
  for(var i=0;i<8;i++){var s=document.createElement('span');s.className='fx';s.textContent=ic;s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';
@@ -200,8 +200,16 @@ function CHS(k){var H=k=='heath',B='Bed at 7pm (read or sleep)',nn=[3,4,5,4,6,5,
  return [s1,s2,g]}
 function defById(k,id){var r=null;CHS(k).forEach(function(sl){sl.forEach(function(c){if(!r&&c.id==id)r=c})});return r}
 function pickCl(k){var wn=S[k].wn||0;return CHS(k).map(function(a){return a[wn%a.length].id})}
-function newWeek(k){var q=S[k],t=tot(k),pf=perfect(k);q.xb=(q.xb||0)+chk(k)*10+pf*20;q.xpBank+=chk(k)*q.coinVal;t.pd+=pf;if(pf>=7)t.pw++;q.chores={};q.opened={};q.ws=[0,0,0,0,0];q.wn=(q.wn||0)+1;q.wid=weekId();q.cl=pickCl(k);q.cd=[]}
-function ensureWeek(k){var q=S[k],w=weekId();if(!q.wid){q.wid=w;q.wn=q.wn||0;q.cl=pickCl(k);q.cd=[];q.ws=q.ws||[0,0,0,0,0];return true}if(!q.cl||!q.cl.length){q.cl=pickCl(k);return true}return false}
+function newWeek(k){var q=S[k],t=tot(k),pf=perfect(k);q.xb=(q.xb||0)+chk(k)*10+pf*20;addJars(k,chk(k)*q.coinVal);t.pd+=pf;if(pf>=7)t.pw++;q.chores={};q.opened={};q.ws=[0,0,0,0,0];q.wn=(q.wn||0)+1;q.wid=weekId();q.cl=pickCl(k);q.cd=[]}
+function addJars(k,amt){var q=S[k],pc=q.pc,j=q.jars,used=0;['save','grow','give'].forEach(function(n){var v=Math.round(amt*(pc[n]||0))/100;j[n]=Math.round(((j[n]||0)+v)*100)/100;used+=v});j.spend=Math.round(((j.spend||0)+(amt-used))*100)/100}
+function ensureJars(k){var q=S[k];if(q.jars&&q.pc)return false;q.jars=q.jars||{spend:0,save:0,grow:0,give:0};q.pc=q.pc||{spend:50,save:30,grow:20,give:0};var c=Math.max(0,(q.xpBank||0)-(q.paid||0));if(c>0)addJars(k,c);q.xpBank=0;q.paid=0;return true}
+var JARS=[['spend','🛍️','Spend','#e0a030'],['save','🐷','Save','#2b9fd1'],['grow','🌱','Grow','#4fb04a'],['give','💝','Give','#d65a9b']];
+function jarsHtml(k){var q=S[k],pc=q.pc,j=q.jars,pend=chk(k)*q.coinVal,tot=pc.spend+pc.save+pc.grow+pc.give;
+ var bar='<div style="display:flex;height:22px;border-radius:11px;overflow:hidden;border:3px solid var(--line);margin:8px 0">'+JARS.map(function(x){return '<i style="width:'+pc[x[0]]+'%;background:'+x[3]+'"></i>'}).join('')+'</div>';
+ var rows=JARS.map(function(x){var n=x[0],extra=n=='save'?'<div class="cp"><i style="width:'+Math.min(100,Math.round(100*(j.save||0)/q.goal))+'%"></i></div><small>Goal $'+q.goal.toFixed(2)+'</small>':'';
+  return '<div class="kr jr"><span class="ic">'+x[1]+'</span><span class="t">'+x[2]+' <b>$'+(j[n]||0).toFixed(2)+'</b>'+extra+'</span><button class="btn mn" data-a="pcdn" data-j="'+n+'" aria-label="Less '+x[2]+'">−</button><span class="n">'+pc[n]+'%</span><button class="btn go" data-a="pcup" data-j="'+n+'" aria-label="More '+x[2]+'">+</button><button class="btn" data-a="jarcash" data-j="'+n+'">Cash out</button></div>'}).join('');
+ return '<div class="panel"><div class="hf" style="font-size:13px">💰 My money jars</div><p style="margin:8px 0">Choose how your chore money is shared. Tap − and + to change each jar.</p>'+bar+'<p style="margin:6px 0;font-size:14px">'+(tot==100?'Shared out: 100% ✅':'Shared out: '+tot+'% (make it 100%; any left over goes to Spend)')+'</p>'+rows+'<p style="font-size:13px;margin:10px 0 0">This week so far: <b>$'+pend.toFixed(2)+'</b>. It goes into the jars when a grown-up starts the new week.</p></div>'}
+function ensureWeek(k){var q=S[k],w=weekId(),mj=ensureJars(k);if(!q.wid){q.wid=w;q.wn=q.wn||0;q.cl=pickCl(k);q.cd=[];q.ws=q.ws||[0,0,0,0,0];return true}if(!q.cl||!q.cl.length){q.cl=pickCl(k);return true}return mj}
 function badgeDefs(k){var st=S[k],H=k=='heath',lv=Math.floor(xp(k)/100)+1,t=tot(k),n=t.n,tr=(st.tr||[]).length,pw=t.pw+(perfect(k)>=7?1:0);
  var base=[
 ['🌱','First chore',chk(k)>=1],['💪','10 chores',chk(k)>=10],['🏅','25 chores',chk(k)>=25],['🏆','Chore master',chk(k)>=35],
@@ -235,6 +243,31 @@ function dlg(msg,def,ok,pw){var d=document.createElement('div');d.className='wow
  d.innerHTML='<div class="panel" style="color:var(--fg);max-width:340px;cursor:default;font-size:18px"><p style="margin:0 0 12px"></p>'+(def!==null?'<input'+(pw?' type="password" maxlength="4"':'')+' style="font:inherit;width:100%;padding:10px;margin-bottom:12px;border-radius:8px" inputmode="'+(pw?'numeric':'decimal')+'">':'')+'<button class="btn go" data-y>OK</button> <button class="btn" data-n>Cancel</button></div>';
  d.querySelector('p').textContent=msg;var inp=d.querySelector('input');if(inp)inp.value=def;
  d.onclick=function(e){if(e.target.hasAttribute('data-y')){d.remove();ok(inp?inp.value:null)}else if(e.target.hasAttribute('data-n')||e.target===d)d.remove()};document.body.appendChild(d);if(inp)inp.focus()}
+var BED={on:false,stop:false,box:null,aud:null,ctx:null},GEST=false;
+try{BED.on=localStorage.getItem('cq-bed')=='1'}catch(e){}
+function wake(){try{if(BED.on&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}}
+['pointerdown','keydown'].forEach(function(t){document.addEventListener(t,function(){if(!GEST){GEST=true;wake()}})});
+function idb(cb){try{var r=indexedDB.open('cq',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function idbGet(cb){idb(function(db){if(!db)return cb(null);try{var q=db.transaction('f').objectStore('f').get('song');q.onsuccess=function(){cb(q.result||null)};q.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+function idbSet(b,cb){idb(function(db){if(!db){cb(false);return}try{var t=db.transaction('f','readwrite'),o=t.objectStore('f');if(b)o.put(b,'song');else o.delete('song');t.oncomplete=function(){cb(true)};t.onerror=function(){cb(false)}}catch(e){cb(false)}})}
+function stopBed(){BED.stop=true;try{speechSynthesis.cancel()}catch(e){}if(BED.aud){try{BED.aud.pause()}catch(e){}BED.aud=null}if(BED.ctx){try{BED.ctx.close()}catch(e){}BED.ctx=null}}
+var LYR=['Heath, the moon is up so high,','Fletcher, stars light up the sky,','Blocks are stacked and put away,','Trucks are parked at end of day,','Close your eyes, my darling boys,','Dream of all your best-loved toys.','Heath, you built so big and tall,','Fletcher, you raced best of all,','Kind and brave and good and true,','Mum is proud of both of you,','Sleep tight till the morning sun,','Wakes you up to play and run.'];
+function bedBox(ic,t){if(BED.box)BED.box.remove();var d=document.createElement('div');d.className='wow';d.innerHTML='<b>'+ic+'</b>'+esc(t)+'<div id="ly" style="margin-top:14px;font-size:clamp(15px,4.2vw,24px);min-height:3em;color:#ffe9a8"></div><small>Tap to stop</small>';d.onclick=function(){stopBed();d.remove();BED.box=null};document.body.appendChild(d);BED.box=d}
+function bedReminder(n){stopBed();BED.stop=false;bedBox('⏰','15 minutes until bed time!');
+ try{var t='Fletcher and Heath, there’s 15 minutes left until bed time. Please ensure all your tasks are complete.';
+  (function go(i){if(i>=n||BED.stop)return;var u=new SpeechSynthesisUtterance(t);u.lang='en-AU';u.rate=.9;u.onend=function(){setTimeout(function(){go(i+1)},3000)};speechSynthesis.speak(u)})(0)}catch(e){}}
+function synthLullaby(){try{var A=window.AudioContext||window.webkitAudioContext,c=new A();BED.ctx=c;c.resume();
+ var N={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440},q='CCGGAAGFFEEDDCGGFFEEDGGFFEEDCCGGAAGFFEEDDC'.split(''),t=c.currentTime+.2;
+ for(var r=0;r<2;r++)q.forEach(function(n,i){var d=(i%7==6)?1.6:.8;[1,2].forEach(function(m,j){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=N[n]*m;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(j?.04:.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d*1.4+.1)});t+=d})}catch(e){}}
+function bedSong(){stopBed();BED.stop=false;bedBox('🌙','Time for bed. Sweet dreams!');
+ idbGet(function(b){if(BED.stop)return;if(b){try{var a=new Audio(URL.createObjectURL(b));BED.aud=a;a.play().catch(function(){synthLullaby()})}catch(e){synthLullaby()}}else{synthLullaby();LYR.forEach(function(l,i){setTimeout(function(){var e=document.getElementById('ly');if(!BED.stop&&e)e.textContent=l},200+i*6400)})}})}
+function bedPanel(){var nm='';try{nm=localStorage.getItem('cq-song')||''}catch(e){}
+ return '<div class="panel" style="margin-top:10px"><div class="hf" style="font-size:13px">🌙 Bedtime sounds</div><p style="margin:8px 0">6:45pm: spoken reminder, 3 times. 7:00pm: bedtime song. These only play on this device while this page is open and the screen is on.</p><div class="foot" style="justify-content:flex-start"><button class="back" data-a="bedon">Sounds: '+(BED.on?'ON':'OFF')+'</button><button class="back" data-a="bedtest1">Test reminder</button><button class="back" data-a="bedtest2">Test song</button></div><div class="foot" style="justify-content:flex-start"><label class="back" style="cursor:pointer">🎵 Choose song file<input type="file" accept="audio/*" id="songf" hidden></label><button class="back" data-a="songclear">Use built-in lullaby</button></div><small>Song: '+(nm?esc(nm):'built-in music-box lullaby with words on screen')+'</small></div>'}
+document.getElementById('app').addEventListener('change',function(e){if(e.target&&e.target.id=='songf'&&e.target.files&&e.target.files[0]){var f=e.target.files[0];idbSet(f,function(ok){if(ok){try{localStorage.setItem('cq-song',f.name)}catch(x){}toast('Song saved on this device')}else toast('Couldn’t save that file');render()})}});
+function once(tag){var d=new Date(),key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(),k='cq-played-'+tag;try{if(localStorage.getItem(k)==key)return false;localStorage.setItem(k,key)}catch(e){if(BED[k]==key)return false;BED[k]=key}return true}
+setInterval(function(){if(!BED.on)return;var d=new Date(),m=d.getHours()*60+d.getMinutes();
+ if(m>=1125&&m<=1126&&once('a'))bedReminder(3);if(m>=1140&&m<=1141&&once('b'))bedSong()},5000);
+setTimeout(function(){if(BED.on&&!GEST)toast('Tap the screen once so bedtime sounds can play')},1500);
 function render(){
  var app=document.getElementById('app');
  if(LOCK){renderLock();return}
@@ -250,19 +283,20 @@ function render(){
  K.goals.forEach(function(g,i){kl+='<div class="kr"><span class="ic">'+g[0]+'</span><span class="t">'+esc(g[1])+'</span><span class="n">'+st.stars[i]+'</span><button class="btn go" data-a="star" data-i="'+i+'" aria-label="Add star: '+esc(g[1])+'">+⭐</button><button class="btn mn" data-a="unstar" data-i="'+i+'" aria-label="Remove a star">−</button></div>'});
  var h='<div class="hdr"><button class="back" data-a="home" aria-label="Switch child">‹</button><span class="pet">'+pet+'</span><div class="hm"><div class="hf nm">'+K.name+' · Lv '+lv+'</div><div class="xp"><i style="width:'+(X%100)+'%"></i></div><div class="msg">'+esc(msg)+'</div></div><div class="pill">⭐ '+stars(cur)+'</div><div class="pill">$'+money(cur).toFixed(2)+'</div><button class="back" data-a="voice" aria-label="Voice on or off">'+(VOICE?'🔊':'🔇')+'</button></div>'+
  '<div class="split"><section class="sec"><h2><span>'+K.ci+' CHORES</span><span>'+done+'/'+n+'</span></h2><div class="tiles" style="grid-template-columns:repeat('+tc+',1fr);grid-template-rows:repeat('+Math.ceil((n+1)/tc)+',1fr)">'+tl+'</div></section><section class="sec kind"><h2><span>💖 KINDNESS</span><span>⭐ '+stars(cur)+'</span></h2><div class="kl">'+kl+'</div></section></div>'+
- '<div class="nav"><button class="back" data-a="tab" data-t="prizes">🎁 Prizes</button><button class="back" data-a="tab" data-t="badges">🏅 Badges</button><button class="back" data-a="tab" data-t="weekly">🎯 Weekly</button><button class="back" data-a="tab" data-t="grown">⚙️ Grown-ups</button></div>';
+ '<div class="nav"><button class="back" data-a="tab" data-t="prizes">🎁 Prizes</button><button class="back" data-a="tab" data-t="badges">🏅 Badges</button><button class="back" data-a="tab" data-t="weekly">🎯 Weekly</button><button class="back" data-a="tab" data-t="jars">💰 Jars</button><button class="back" data-a="tab" data-t="grown">⚙️ Grown-ups</button></div>';
  if(tab!='main'){
-  var c='',ttl={prizes:'Prizes',badges:'Badges',weekly:'Weekly',grown:'Grown-ups'}[tab];
+  var c='',ttl={prizes:'Prizes',badges:'Badges',weekly:'Weekly',jars:'Money jars',grown:'Grown-ups'}[tab];
   if(tab=='prizes'){var s=stars(cur);c='<div class="panel"><div class="hf" style="font-size:13px">Star card: '+Math.min(s,70)+' / 70</div><div class="bar">';
    for(var i=1;i<=70;i++)c+='<i class="'+(i<=s?'f':'')+'"></i>';
    c+='</div><div class="rw">';K.rewards.forEach(function(r,i){var need=r[2],ok=s>=need,cl=st.claimed[i];
     c+='<div class="'+(ok&&!cl?'ok':'')+'"><span class="e '+(ok?'':'lk')+'">'+r[0]+'</span>'+need+' stars<br>'+esc(r[1])+'<br>'+(cl?'✅ Claimed':ok?'<button class="btn go" data-a="claim" data-i="'+i+'">Claim!</button>':'🔒')+'</div>'});
    c+='</div>'+(s>=70&&K.rewards.every(function(r,i){return st.claimed[i]})?'<p><button class="btn go" data-a="newcard">Start a new star card</button></p>':'')+'</div>'}
   else if(tab=='weekly'){c=weeklyHtml(cur)}
+  else if(tab=='jars'){c=jarsHtml(cur)}
   else if(tab=='badges'){c='<div class="panel"><div class="badges">'+badgeDefs(cur).map(function(b){return '<div class="bd'+(st.bd[b[1]]?'':' lk')+'"><span>'+b[0]+'</span>'+b[1]+'</div>'}).join('')+'</div></div><div class="panel" style="margin-top:10px"><div class="hf" style="font-size:13px">Sticker book</div><div class="stk">'+(st.stickers.length?st.stickers.join(' '):'Open daily chests to collect stickers!')+'</div></div>'}
   else{c='<div class="panel"><table><tr><th></th>'+DAYS.map(function(d,i){return '<th class="'+(i==ti?'today':'')+'">'+d+'</th>'}).join('')+'</tr>';
    dayIdx(cur,0).forEach(function(i){var ch=K.chores[i];c+='<tr><td class="lbl">'+ch[0]+' '+esc(ch[1])+'</td>';for(var d=0;d<7;d++){if(ch[2]&&d>=5){c+='<td style="text-align:center;opacity:.35">–</td>';continue}var on=st.chores[d+'-'+i];c+='<td><button class="box'+(on?' on':'')+(d>ti&&!on?' dis':'')+'" data-a="chore" data-id="'+d+'-'+i+'" aria-label="'+esc(ch[1])+' '+DAYS[d]+'" aria-pressed="'+!!on+'"></button></td>'}c+='</tr>'});
-   c+='</table></div><div class="panel jar" style="margin-top:10px"><span class="j">🍯</span><div class="g"><div class="hf" style="font-size:12px">Savings jar</div><div class="bar" style="margin:6px 0">'+jarBar(cur)+'</div>$'+money(cur).toFixed(2)+' of $'+st.goal.toFixed(2)+'</div><button class="btn" data-a="pay">Cash out</button></div><div class="foot"><button class="back" data-a="week">New week (clear chores)</button><button class="back" data-a="coin">Set coin value</button><button class="back" data-a="goal">Set jar goal</button><button class="back" data-a="pin">Change passcode</button></div>'}
+   c+='</table></div><div class="foot"><button class="back" data-a="week">New week (clear chores)</button><button class="back" data-a="coin">Set coin value</button><button class="back" data-a="goal">Set Save-jar goal</button><button class="back" data-a="pin">Change passcode</button></div>'+bedPanel()}
   h+='<div class="ov"><div class="ovh"><button class="btn go" data-a="tab" data-t="main">✖ Close</button><span class="hf">'+ttl+'</span></div><div class="ovb">'+c+'</div></div>';
  }
  app.innerHTML=h;
@@ -287,6 +321,12 @@ document.getElementById('app').addEventListener('click',function(e){
   if([10,20,30,40,50,60,70].indexOf(stars(cur))>-1)toast('Reward unlocked! Check Rewards');}
  else if(a=='unstar'){var i=+b.dataset.i;if(st.stars[i]>0){st.stars[i]--;bumpS(cur,i,-1)}}
  else if(a=='pin'){setPin('New 4-digit passcode',function(){toast('Passcode changed')})}
+ else if(a=='bedon'){BED.on=!BED.on;try{localStorage.setItem('cq-bed',BED.on?'1':'0')}catch(x){}if(BED.on){GEST=true;wake();toast('Sounds on. Keep this page open.')}}
+ else if(a=='bedtest1'){bedReminder(1)}
+ else if(a=='bedtest2'){bedSong()}
+ else if(a=='songclear'){idbSet(null,function(){try{localStorage.removeItem('cq-song')}catch(x){}toast('Using the built-in lullaby');render()})}
+ else if(a=='pcup'||a=='pcdn'){var jn=b.dataset.j,pq=st.pc,sum=pq.spend+pq.save+pq.grow+pq.give;if(a=='pcup'&&sum<=90)pq[jn]+=10;if(a=='pcdn'&&pq[jn]>=10)pq[jn]-=10;beep(a=='pcup'?700:500)}
+ else if(a=='jarcash'){var jc=b.dataset.j,kj=cur,amt=S[kj].jars[jc]||0,jn2=JARS.filter(function(x){return x[0]==jc})[0][2];if(amt<0.01){toast('Nothing in this jar yet')}else askPin(function(){dlg('Cash out $'+amt.toFixed(2)+' from the '+jn2+' jar?',null,function(){S[kj].jars[jc]=0;save();render();toast('Cashed out!')})})}
  else if(a=='voice'){VOICE=!VOICE;try{localStorage.setItem('cq-voice',VOICE?1:0)}catch(x){}}
  else if(a=='chest'){var tc=todayIdx();if(!st.opened[tc]){st.opened[tc]=1;var pl=KIDS[cur].stk,sk=pl[Math.floor(Math.random()*pl.length)];st.stickers.push(sk);st.xb=(st.xb||0)+25;burst(e,sk);wow(sk,'You won a sticker and 25 XP!')}}
  else if(a=='claim'){st.claimed[+b.dataset.i]=1;burst(e,'🎉');beep(990);toast('Reward claimed!')}
@@ -294,7 +334,7 @@ document.getElementById('app').addEventListener('click',function(e){
  else if(a=='pay'){var m=money(cur),kk=cur;if(m>0)dlg('Cash out $'+m.toFixed(2)+'?',null,function(){S[kk].paid+=m;save();render()})}
  else if(a=='week'){var kw=cur;dlg('Clear all chore ticks for a new week? XP and money earned stay banked.',null,function(){newWeek(kw);save();render();toast('Fresh week started!')})}
  else if(a=='coin'){var kc=cur;dlg('Money per chore ($)',st.coinVal,function(x){var v=parseFloat(x);if(v>=0){S[kc].coinVal=v;save();render()}})}
- else if(a=='goal'){var kg=cur;dlg('Jar goal ($)',st.goal,function(x){var g=parseFloat(x);if(g>0){S[kg].goal=g;save();render()}})}
+ else if(a=='goal'){var kg=cur;dlg('Save-jar goal ($)',st.goal,function(x){var g=parseFloat(x);if(g>0){S[kg].goal=g;save();render()}})}
  if(cur)award(cur);save();render();
 });
 render();
